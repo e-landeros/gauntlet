@@ -1,12 +1,12 @@
 # AGENTS.md — global skill router
 
-This file is installed as the user-level instruction file for every agent on this
-machine (`~/.pi/agent/AGENTS.md`, `~/.codex/AGENTS.md`, `~/.claude/CLAUDE.md`).
-It routes intent to skills that live in `~/.agents/skills/`.
+This is the canonical user-level instruction file (`~/.agents/AGENTS.md`),
+symlinked across all coding harnesses on this machine. It routes intent to
+workflows in `~/.agents/skills/`.
 
-If a task matches a skill, **load the skill before doing the work**. The skill
-holds the procedure, the exit criteria, and the anti-patterns. This file only
-decides *which* one.
+If a task matches a skill, **read `~/.agents/skills/<name>/SKILL.md` before
+doing the work** and follow it completely. This file only decides *which*
+skill applies; the skill holds the procedure, exit criteria, and anti-patterns.
 
 ---
 
@@ -103,6 +103,10 @@ its artifact did not happen.
 `accessibility-auditor`. A persona is *who* is looking; a skill is *how* they
 work.
 
+For harnesses that do not auto-mount `~/.agents/agents/*.md` (such as
+Antigravity IDE), read `~/.agents/agents/<persona>.md` before acting in or
+delegating that specialist role.
+
 **The human is the orchestrator.** A persona may load a skill. A persona must
 not invoke another persona. The one endorsed multi-persona pattern is parallel
 fan-out with a merge step (the `/ship` workflow: reviewer + security + tests,
@@ -113,6 +117,7 @@ then one synthesized go/no-go).
 ## Where things live
 
 ```text
+~/.agents/AGENTS.md                # canonical global router (symlinked per harness)
 ~/.agents/skills/<name>/SKILL.md   # the workflows (this repo installs these)
 ~/.agents/references/*.md          # shared checklists the skills cite
 ~/.agents/agents/*.md              # personas
@@ -127,15 +132,5 @@ to `~/.agents/references/`.
 
 - Pi: `/skill:<name>`
 - Codex: `$<name>`
-- Claude Code: `/skill:<name>` (skills are installed to `~/.claude/skills/` too)
-
----
-
-## Editing this file
-
-This file is versioned in `gauntlet`. Edit the repo copy and run
-`./install.sh` — do not edit the installed copies in `~/.pi`, `~/.codex`, or
-`~/.claude`, because the next install will overwrite them.
-
-Personal overrides belong in the **Local overrides** section at the bottom, so
-they survive edits to the routing table.
+- Claude Code: `/skill:<name>` (skills linked to `~/.claude/skills/` with `--claude`)
+- Antigravity IDE / OpenCode: read from `~/.agents/skills/`

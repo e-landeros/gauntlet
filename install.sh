@@ -16,11 +16,22 @@ AGENTS_HOME="${AGENTS_HOME:-$HOME/.agents}"
 SKILLS_DST="$AGENTS_HOME/skills"
 REFS_DST="$AGENTS_HOME/references"
 PERSONAS_DST="$AGENTS_HOME/agents"
+ROUTER_DST="$AGENTS_HOME/AGENTS.md"
 MANIFEST="$AGENTS_HOME/.installed-by-gauntlet"
 
+GEMINI_HOME="${GEMINI_HOME:-$HOME/.gemini}"
 PI_HOME="${PI_HOME:-$HOME/.pi/agent}"
+OPENCODE_HOME="${OPENCODE_HOME:-$HOME/.config/opencode}"
 CODEX_HOME="${CODEX_HOME:-$HOME/.codex}"
 CLAUDE_HOME="${CLAUDE_HOME:-$HOME/.claude}"
+
+ROUTER_TARGETS=(
+  "$GEMINI_HOME/AGENTS.md"
+  "$PI_HOME/AGENTS.md"
+  "$OPENCODE_HOME/AGENTS.md"
+  "$CODEX_HOME/AGENTS.md"
+  "$CLAUDE_HOME/CLAUDE.md"
+)
 
 DO_CLAUDE=0
 DO_ROUTER=1
@@ -108,16 +119,28 @@ uninstall() {
     run rm -f "$CLAUDE_HOME/skills"
     say "  removed $CLAUDE_HOME/skills symlink"
   fi
-  for f in "$PI_HOME/AGENTS.md" "$CODEX_HOME/AGENTS.md" "$CLAUDE_HOME/CLAUDE.md"; do
+  for f in "${ROUTER_TARGETS[@]}"; do
     backup="$(ls -1t "$f".bak.* 2>/dev/null | head -1 || true)"
     if [ -n "$backup" ]; then
+      run rm -f "$f"
       run mv "$backup" "$f"
       say "  restored $f"
+    elif [ -L "$f" ] && [ "$(readlink "$f")" = "$ROUTER_DST" ]; then
+      run rm -f "$f"
+      say "  removed $f symlink"
     elif [ -f "$f" ] && grep -q "global skill router" "$f" 2>/dev/null; then
       run rm -f "$f"
       say "  removed $f (was ours, no backup existed)"
     fi
   done
+  backup="$(ls -1t "$ROUTER_DST".bak.* 2>/dev/null | head -1 || true)"
+  if [ -n "$backup" ]; then
+    run mv "$backup" "$ROUTER_DST"
+    say "  restored $ROUTER_DST"
+  elif [ -f "$ROUTER_DST" ] && grep -q "global skill router" "$ROUTER_DST" 2>/dev/null; then
+    run rm -f "$ROUTER_DST"
+    say "  removed $ROUTER_DST (was ours, no backup existed)"
+  fi
 }
 
 # ---------------------------------------------------------------- install
@@ -137,16 +160,33 @@ install_skills() {
 }
 
 install_router() {
-  say "Installing global router"
-  for f in "$PI_HOME/AGENTS.md" "$CODEX_HOME/AGENTS.md" "$CLAUDE_HOME/CLAUDE.md"; do
+  local stamp f
+  say "Installing global router -> $ROUTER_DST"
+  run mkdir -p "$AGENTS_HOME"
+  if [ -f "$ROUTER_DST" ] && [ "$FORCE" -eq 0 ] && ! cmp -s "$ROUTER_DST" "$REPO_DIR/AGENTS.md"; then
+    stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+    run cp "$ROUTER_DST" "$ROUTER_DST.bak.$stamp"
+    say "  backed up $ROUTER_DST -> $ROUTER_DST.bak.$stamp"
+  fi
+  if [ -L "$ROUTER_DST" ]; then
+    run rm -f "$ROUTER_DST"
+  fi
+  run cp "$REPO_DIR/AGENTS.md" "$ROUTER_DST"
+  say "  wrote $ROUTER_DST"
+
+  for f in "${ROUTER_TARGETS[@]}"; do
     run mkdir -p "$(dirname "$f")"
-    if [ -f "$f" ] && [ "$FORCE" -eq 0 ] && ! cmp -s "$f" "$REPO_DIR/AGENTS.md"; then
+    if [ -L "$f" ] && [ "$(readlink "$f")" = "$ROUTER_DST" ]; then
+      say "  linked $f -> $ROUTER_DST (unchanged)"
+      continue
+    fi
+    if [ -f "$f" ] && [ "$FORCE" -eq 0 ] && ! cmp -s "$f" "$ROUTER_DST"; then
       stamp="$(date -u +%Y%m%dT%H%M%SZ)"
       run cp "$f" "$f.bak.$stamp"
       say "  backed up $f -> $f.bak.$stamp"
     fi
-    run cp "$REPO_DIR/AGENTS.md" "$f"
-    say "  wrote $f"
+    run ln -sfn "$ROUTER_DST" "$f"
+    say "  linked $f -> $ROUTER_DST"
   done
 }
 

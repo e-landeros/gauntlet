@@ -132,11 +132,12 @@ Copy `skills/` without `references/` and twelve skills silently lose their
 checklists — no error, the agent just improvises. The installer copies both, and
 `--check` verifies every link resolves.
 
-**Why the router is not in `~/.agents/`.** No harness reads
-`~/.agents/AGENTS.md`; the only thing `~/.agents` is scanned for is `skills/`.
-The router has to be written to each harness's own global instruction path
-(`~/.pi/agent/AGENTS.md`, `~/.codex/AGENTS.md`, `~/.claude/CLAUDE.md`) or it is a
-correct file in a directory nobody reads.
+**One canonical router, symlinked per harness.** Harnesses only scan
+`~/.agents/` for `skills/`, not `AGENTS.md`. The installer writes the canonical
+router to `~/.agents/AGENTS.md` and symlinks each harness's own global
+instruction path (`~/.gemini/AGENTS.md`, `~/.pi/agent/AGENTS.md`,
+`~/.config/opencode/AGENTS.md`, `~/.codex/AGENTS.md`, `~/.claude/CLAUDE.md`)
+to it so every tool stays in sync from a single file.
 
 **Idempotent install with a clean exit.** Re-running does not duplicate or spam
 backups (it skips the backup when the target already matches). Uninstall reads a
