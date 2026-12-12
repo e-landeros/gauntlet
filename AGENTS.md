@@ -74,6 +74,7 @@ skill applies; the skill holds the procedure, exit criteria, and anti-patterns.
 | Agent output quality is degrading, or context needs restructuring | `context-engineering` |
 | A high-stakes decision that deserves adversarial review | `doubt-driven-development` |
 | Writing, refining, or converting an Ideogram 4.6 / ComfyUI v15 prompt | `ideogram-prompt` |
+| Mapping a codebase as interactive nested boxes or architecture diagram | `atlas` |
 | Unsure which skill applies, or starting a session | `using-agent-skills` |
 
 ---
