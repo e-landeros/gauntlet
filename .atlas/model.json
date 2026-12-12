@@ -1,0 +1,224 @@
+{
+  "name": "Gauntlet",
+  "extensions": [".md", ".toml", ".sh", ".mjs", ".html", ".json"],
+  "exclude": ["tests/**", "tasks/**", "skills/atlas/examples/**"],
+  "open": ["world"],
+  "publish": false,
+  "root": {
+    "id": "world",
+    "kind": "world",
+    "name": "Gauntlet",
+    "children": [
+      {
+        "id": "developer",
+        "kind": "actor",
+        "name": "Developer",
+        "summary": "Human guiding agents with slash commands"
+      },
+      {
+        "id": "harnesses",
+        "kind": "actor",
+        "name": "AI Harnesses",
+        "summary": "Antigravity, Pi, Codex, Claude Code, OpenCode"
+      },
+      {
+        "id": "gauntlet",
+        "kind": "system",
+        "name": "Gauntlet",
+        "summary": "Cross-harness skills, personas, and routing",
+        "children": [
+          {
+            "id": "routing",
+            "kind": "container",
+            "name": "Routing & Install",
+            "summary": "Global router, slash commands, and installer",
+            "children": [
+              {
+                "id": "router",
+                "name": "Router & Docs",
+                "summary": "Global skill routing table and reference",
+                "paths": ["AGENTS.md", "README.md", "REFERENCE-MAP.md"]
+              },
+              {
+                "id": "commands",
+                "name": "Slash Commands",
+                "summary": "Gemini and Antigravity command definitions",
+                "paths": ["commands/*.toml"]
+              },
+              {
+                "id": "installer",
+                "name": "Installer",
+                "summary": "Syncs skills, personas, and router links",
+                "paths": ["install.sh"]
+              }
+            ]
+          },
+          {
+            "id": "lifecycle",
+            "kind": "container",
+            "name": "Lifecycle Skills",
+            "summary": "Define, plan, build, verify, review, ship",
+            "children": [
+              {
+                "id": "define",
+                "name": "Define & Plan",
+                "summary": "Specs, interviews, constraints, task plans",
+                "paths": [
+                  "skills/idea-refine/**",
+                  "skills/interview-me/**",
+                  "skills/spec-driven-development/**",
+                  "skills/planning-and-task-breakdown/**",
+                  "skills/constraint-driven-development/**"
+                ]
+              },
+              {
+                "id": "build",
+                "name": "Build & Verify",
+                "summary": "TDD, incremental slices, root-cause debugging",
+                "paths": [
+                  "skills/incremental-implementation/**",
+                  "skills/test-driven-development/**",
+                  "skills/debugging-and-error-recovery/**"
+                ]
+              },
+              {
+                "id": "review-ship",
+                "name": "Review & Ship",
+                "summary": "Code review, simplification, release, telemetry",
+                "paths": [
+                  "skills/code-review-and-quality/**",
+                  "skills/code-simplification/**",
+                  "skills/shipping-and-launch/**",
+                  "skills/observability-and-instrumentation/**",
+                  "skills/git-workflow-and-versioning/**"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "specialists",
+            "kind": "container",
+            "name": "Domain & Tool Skills",
+            "summary": "UI, security, performance, docs, and tools",
+            "children": [
+              {
+                "id": "architecture",
+                "name": "Architecture & Docs",
+                "summary": "APIs, migrations, ADRs, official-doc checks",
+                "paths": [
+                  "skills/api-and-interface-design/**",
+                  "skills/deprecation-and-migration/**",
+                  "skills/documentation-and-adrs/**",
+                  "skills/source-driven-development/**"
+                ]
+              },
+              {
+                "id": "quality-ops",
+                "name": "Quality & Ops",
+                "summary": "UI, WCAG, perf, security, CI/CD, browser",
+                "paths": [
+                  "skills/frontend-ui-engineering/**",
+                  "skills/accessibility-engineering/**",
+                  "skills/performance-optimization/**",
+                  "skills/security-and-hardening/**",
+                  "skills/ci-cd-and-automation/**",
+                  "skills/browser-testing-with-devtools/**"
+                ]
+              },
+              {
+                "id": "meta-tools",
+                "name": "Meta & Tools",
+                "summary": "Skill discovery, context, review, Atlas",
+                "paths": [
+                  "skills/using-agent-skills/**",
+                  "skills/context-engineering/**",
+                  "skills/doubt-driven-development/**",
+                  "skills/ideogram-prompt/**",
+                  "skills/atlas/**"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "knowledge",
+            "kind": "container",
+            "name": "Personas & Checklists",
+            "summary": "Specialist roles and shared checklists",
+            "children": [
+              {
+                "id": "personas",
+                "name": "Personas",
+                "summary": "Reviewer, auditor, and test engineer roles",
+                "paths": ["agents/*.md"]
+              },
+              {
+                "id": "references",
+                "name": "Checklists",
+                "summary": "Shared DoD, security, perf, testing guides",
+                "paths": ["references/*.md"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "links": [
+    { "from": "developer", "to": "commands", "label": "/command" },
+    { "from": "harnesses", "to": "router", "label": "reads" },
+    { "from": "installer", "to": "router", "label": "links" },
+    { "from": "router", "to": "lifecycle", "label": "routes" },
+    { "from": "router", "to": "specialists", "label": "routes" },
+    { "from": "commands", "to": "personas", "label": "invokes" },
+    { "from": "lifecycle", "to": "references", "label": "cites" },
+    { "from": "specialists", "to": "references", "label": "cites" }
+  ],
+  "notes": {
+    "agents/accessibility-auditor.md": "WCAG 2.2 AA accessibility auditor persona.",
+    "agents/code-reviewer.md": "Multi-axis code reviewer persona.",
+    "agents/security-auditor.md": "Security and OWASP auditor persona.",
+    "agents/test-engineer.md": "Test strategy and verification engineer persona.",
+    "agents/web-performance-auditor.md": "Core Web Vitals performance auditor persona.",
+    "commands/a11y.toml": "Slash command for accessibility audits.",
+    "commands/build.toml": "Slash command for incremental TDD builds.",
+    "commands/code-simplify.toml": "Slash command for simplifying working code.",
+    "commands/constraints.toml": "Slash command for enforcing quality constraints.",
+    "commands/planning.toml": "Slash command for breaking specs into tasks.",
+    "commands/review.toml": "Slash command for multi-axis code review.",
+    "commands/ship.toml": "Slash command for parallel pre-ship verification.",
+    "commands/spec.toml": "Slash command for drafting a SPEC.md.",
+    "commands/test.toml": "Slash command for running TDD workflows.",
+    "commands/webperf.toml": "Slash command for web performance audits.",
+    "skills/accessibility-engineering/SKILL.md": "WCAG 2.2 AA audit and remediation workflow.",
+    "skills/accessibility-engineering/scripts/audit-a11y.sh": "Runs axe/pa11y accessibility checks.",
+    "skills/api-and-interface-design/SKILL.md": "Stable API and module boundary design.",
+    "skills/atlas/SKILL.md": "Interactive nested-box codebase mapping workflow.",
+    "skills/atlas/viewer.html": "Self-contained interactive Atlas HTML canvas.",
+    "skills/browser-testing-with-devtools/SKILL.md": "Real-browser testing via Chrome DevTools MCP.",
+    "skills/ci-cd-and-automation/SKILL.md": "CI/CD pipeline and quality gate setup.",
+    "skills/code-review-and-quality/SKILL.md": "Multi-axis pre-merge code review workflow.",
+    "skills/code-simplification/SKILL.md": "Refactor working code for clarity.",
+    "skills/constraint-driven-development/SKILL.md": "Define and enforce project quality bars.",
+    "skills/context-engineering/SKILL.md": "Optimize agent context and rule files.",
+    "skills/debugging-and-error-recovery/SKILL.md": "Systematic root-cause debugging workflow.",
+    "skills/deprecation-and-migration/SKILL.md": "Safe deprecation and expand/contract migrations.",
+    "skills/documentation-and-adrs/SKILL.md": "Architecture decision records and doc sync.",
+    "skills/doubt-driven-development/SKILL.md": "Fresh-context adversarial decision review.",
+    "skills/frontend-ui-engineering/SKILL.md": "Production accessible, responsive UI workflow.",
+    "skills/git-workflow-and-versioning/SKILL.md": "Atomic commits, branching, PRs, releases.",
+    "skills/idea-refine/SKILL.md": "Divergent and convergent idea refinement.",
+    "skills/idea-refine/scripts/idea-refine.sh": "Helper script for idea-refine workflow.",
+    "skills/ideogram-prompt/SKILL.md": "Ideogram 4.6 and ComfyUI prompt authoring.",
+    "skills/incremental-implementation/SKILL.md": "Deliver multi-file changes in thin slices.",
+    "skills/interview-me/SKILL.md": "One-question-at-a-time requirements extraction.",
+    "skills/observability-and-instrumentation/SKILL.md": "Production logging, metrics, tracing, alerts.",
+    "skills/performance-optimization/SKILL.md": "Frontend, backend, and query optimization.",
+    "skills/planning-and-task-breakdown/SKILL.md": "Order specs into implementable vertical tasks.",
+    "skills/security-and-hardening/SKILL.md": "OWASP hardening, auth, secrets, dependencies.",
+    "skills/shipping-and-launch/SKILL.md": "Pre-launch checklists, rollouts, and rollbacks.",
+    "skills/source-driven-development/SKILL.md": "Verify implementation against official docs.",
+    "skills/spec-driven-development/SKILL.md": "Draft SPEC.md before writing code.",
+    "skills/test-driven-development/SKILL.md": "Red-green-refactor test-driven development.",
+    "skills/using-agent-skills/SKILL.md": "Meta-skill for discovering and invoking skills."
+  }
+}

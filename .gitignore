@@ -3,3 +3,8 @@
 *.bak.*
 __pycache__/
 tasks/
+.atlas/atlas.html
+.atlas/diffs.json
+.atlas/index.json
+.atlas/source.json
+.atlas/share/
